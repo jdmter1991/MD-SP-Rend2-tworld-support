@@ -2764,4 +2764,7 @@ void (*rb_surfaceTable[SF_NUM_SURFACE_TYPES])(void*) = {
 	(void(*)(void*))RB_SurfaceVBOMDVMesh,   // SF_VBO_MDVMESH
 	(void(*)(void*))RB_SurfaceSprites,      // SF_SPRITES
 	(void(*)(void*))RB_SurfaceWeather,      // SF_WEATHER
+	// [THEED-MDSP-002] BEGIN
+	(void(*)(void*))RB_SurfaceTWorld,       // SF_TWORLD
+	// [THEED-MDSP-002] END
 };

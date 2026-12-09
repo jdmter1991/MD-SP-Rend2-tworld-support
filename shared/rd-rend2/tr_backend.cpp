@@ -1616,6 +1616,12 @@ static void RB_RenderDrawSurfList(drawSurf_t* drawSurfs, int numDrawSurfs)
 		*backEndData->currentPass,
 		*backEndData->perFrameMemory);
 
+	// [THEED-MDSP-002] BEGIN
+	// the cooked world's blended materials (water, glass, glow), after everything the pass sorted
+	if ( !backEnd.depthFill )
+		RB_TWorldDeferred();
+	// [THEED-MDSP-002] END
+
 	backEndData->perFrameMemory->ResetTo(allocMark);
 	backEndData->currentPass = nullptr;
 

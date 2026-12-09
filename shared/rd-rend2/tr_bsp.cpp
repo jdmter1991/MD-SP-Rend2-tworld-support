@@ -4549,6 +4549,11 @@ void RE_LoadWorldMap(const char* name) {
 	tr.worldMapLoaded = qtrue;
 	tr.world = world;
 
+	// [THEED-MDSP-002] BEGIN
+	// optional cooked static world next to the BSP (maps/<name>.tworld)
+	R_LoadTWorld( name );
+	// [THEED-MDSP-002] END
+
 	R_PushDebugGroup(AL_SCENE, "World loading");
 	R_PushDebugGroup(AL_VIEW, "Weather depth");
 	R_InitWeatherForMap();

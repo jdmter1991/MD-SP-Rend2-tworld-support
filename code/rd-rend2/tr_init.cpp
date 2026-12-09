@@ -2286,6 +2286,10 @@ void RE_Shutdown(qboolean destroyWindow, qboolean restarting)
 
 	R_ShutdownBackEndFrameData();
 
+	// [THEED-MDSP-002] BEGIN
+	R_TWorldShutdown();
+	// [THEED-MDSP-002] END
+
 	R_ShutdownWeatherSystem();
 
 	R_ShutdownFonts();

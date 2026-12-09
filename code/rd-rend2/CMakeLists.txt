@@ -67,6 +67,8 @@ set(SPRend2Files
 	"${SharedDir}/rd-rend2/tr_smaa.h"
 	"${SharedDir}/rd-rend2/tr_subs.cpp"
 	"${SharedDir}/rd-rend2/tr_surface.cpp"
+	# [THEED-MDSP-003] cooked static world (Naboo Theed)
+	"${SharedDir}/rd-rend2/tr_tworld.cpp"
 	"${SharedDir}/rd-rend2/tr_tangentspace.cpp"
 	"${SharedDir}/rd-rend2/tr_vbo.cpp"
 	"${SharedDir}/rd-rend2/tr_world.cpp"

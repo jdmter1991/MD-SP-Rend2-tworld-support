@@ -932,4 +932,9 @@ void R_AddWorldSurfaces(viewParms_t* viewParms, trRefdef_t* refdef) {
 			tr.world->mergedSurfacesDlightBits[i],
 			tr.world->mergedSurfacesPshadowBits[i]);
 	}
+
+	// [THEED-MDSP-002] BEGIN
+	if ( !( viewParms->flags & ( VPF_DEPTHSHADOW | VPF_SHADOWCASCADES | VPF_POINTSHADOW ) ) )
+		R_AddTWorldSurface();
+	// [THEED-MDSP-002] END
 }
