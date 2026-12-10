@@ -1,3 +1,15 @@
+# MD-SP-TheedRend2 (Naboo Theed for Rend2)
+
+This fork of Movie Duels adds the cooked-world renderer for the [Naboo Theed (BF2017) port](https://www.moddb.com/games/star-wars-jedi-academy/addons/naboo-theed-bf2017-port-beta-7)
+to Movie Duels' Rend2 renderer. Stock Rend2 draws only the sky on this map.
+
+- **Download:** [latest release](https://github.com/jdmter1991/MD-SP-TheedRend2/releases/latest) (Windows x64; copy over an installed Movie Duels Update 8, see `README_THEED.txt` in the zip).
+- **On 8 GB graphics cards set `r_picmip 1`**: Movie Duels' own textures and Theed together overflow 8 GB of video memory otherwise (about 20 fps instead of 45-50 fps).
+- **Changes, measurements and how to port them by hand:** [docs/THEED_REND2_MDSP_MANUAL_PORTING_GUIDE.md](docs/THEED_REND2_MDSP_MANUAL_PORTING_GUIDE.md). Every change is marked `[THEED-MDSP-NNN]`.
+- The multiplayer version for OpenJK: [OpenJK-TheedRend2](https://github.com/jdmter1991/OpenJK-TheedRend2). The Vulkan original: [NicJK_Unlimited](https://github.com/jdmter1991/NicJK_Unlimited).
+
+---
+
 # Movie Duels
 
 Movie Duels is a remastered edition of the original, 2009 “Movie Duels 2” mod for Jedi Knight: Jedi Academy, with updated missions, maps, models, sounds, and various other improvements.

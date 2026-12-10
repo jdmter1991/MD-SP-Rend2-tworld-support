@@ -149,18 +149,32 @@ the shader; either mistake leaves the city invisible or under a white haze.
 Test PC: Intel Core i7-7700, NVIDIA GeForce RTX 2070 (driver 621.01), 16 GB RAM, Windows 11, 1920×1080 window,
 Movie Duels' default renderer options, `fs_game MD` with Movie Duels' data.
 
-**Only Debug builds have run.** Release builds of Movie Duels quit unless `MovieDuels-Launcher.exe` started them, so
-the self-built release exe was not run; Debug builds skip that check by design. Debug numbers are not a measure of the
-port's speed:
+**Release build (RelWithDebInfo), ten views, no bots (single player), 2 NPCs spawned per city view.** Release builds
+of Movie Duels quit unless `MovieDuels-Launcher.exe` started them (`Sys_RequireLauncher`, it checks the
+`MOVIEDUELS_LAUNCHER` environment variable the launcher sets); the test runs set that variable the same way.
 
-| Build | View `3031 4291 140 -167` |
-|---|---|
-| Debug, opaque pass deferred (city visible) | 15 fps |
-| Debug, flat profiling program | 40 fps |
+| Settings | splash | s0 | s1 | s2 | s3 | hall | avenue | market | court | overview | free VRAM at load |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Debug build, Movie Duels defaults | 14.4 | 13.8 | 14.3 | 18.7 | 22.0 | 19.8 | 19.9 | 19.9 | 20.3 | 27.8 | 533 MB |
+| Release, Movie Duels defaults | 16.5 | 21.5 | 19.3 | 24.0 | 21.4 | 18.8 | 20.2 | 20.2 | 21.2 | 27.5 | 464 MB |
+| Release, OpenJK's settings (no SSAO, SMAA, cube maps, glow, forced sun) | 21.4 | 22.2 | 19.2 | 25.3 | 22.3 | 20.1 | 21.2 | 20.9 | 23.0 | 29.0 | 480 MB |
+| **Release, Movie Duels defaults, `r_picmip 1`** | 46.5 | 48.7 | 49.9 | 49.5 | 49.2 | 46.3 | 48.5 | 49.8 | 48.9 | 49.5 | 1489 MB |
+| **Release, OpenJK's settings, `r_picmip 1`** | 55.9 | 60.1 | 49.5 | 65.6 | 55.8 | 44.2 | 49.0 | 54.9 | 62.6 | 72.5 | 1518 MB |
 
-Release-build benchmarks (and the 31-bot comparison done for OpenJK) are still to do once the release exe can be
-started for tests. The OpenJK fork, with the same `tr_tworld.cpp` and shaders, measures 63–91 fps average (1 % lows
-49–59 fps) with 31 bots on the same PC (see its guide).
+(average fps; 1 % lows in `ab_mdsp_rel_*.txt` of the test folder.)
+
+**Why Movie Duels was slow: video memory, not the build or the port.** The Debug build was only a few percent slower
+than the release build. With the cooked world's drawing skipped (`r_tworldDebugSkip 1`) a frame still took 45 ms,
+with or without the BSP world, entities, weather or the 2D layer; `com_speeds` put all of it in the renderer, the GPU
+was 80-87 % busy and 7.4-7.5 of 8 GB were in use. Movie Duels' own models and textures take about 2.5 GB more than
+OpenJK's base game (OpenJK leaves about 3 GB free with the same map), so an 8 GB card overflows and the driver moves
+memory over PCIe every frame. `r_picmip 1` halves only the non-DDS textures (the cooked world's `.dds` files are
+loaded without picmip, so the map keeps full-size textures), frees about 1 GB and brings the same views to 45-72 fps.
+The remaining gap to OpenJK comes from Movie Duels' extra effects (SSAO, SMAA, cube maps, glow) and the deferred
+opaque pass (006).
+
+The OpenJK fork, with the same `tr_tworld.cpp` and shaders, measures 56-131 fps average per view with 31 bots on the same
+PC (see its guide).
 
 Baseline: Movie Duels' stock Rend2 has no `.dds` or cooked-world support; on Theed it draws only the sky (as stock
 OpenJK Rend2 does; not run separately in Movie Duels).
@@ -171,7 +185,7 @@ OpenJK Rend2 does; not run separately in Movie Duels).
 
 ```
 cmake -S MD-SP-TheedRend2 -B MD-SP-TheedRend2-build -G "Visual Studio 17 2022" -A x64
-cmake --build MD-SP-TheedRend2-build --config Debug --target MovieDuels-SP.x86_64 MovieDuels-gamex86_64 MovieDuels-rdsp-rend2_x86_64
+cmake --build MD-SP-TheedRend2-build --config RelWithDebInfo --target MovieDuels-SP.x86_64 MovieDuels-gamex86_64 MovieDuels-rdsp-rend2_x86_64
 ```
 
 Test install: copy `MovieDuels-SP.x86_64.exe`, `MovieDuels-gamex86_64.dll`, `MovieDuels-rdsp-rend2_x86_64.dll`
@@ -183,9 +197,10 @@ go to `<test folder>/MD/`. Start with `+set fs_basepath <JA GameData> +set fs_ho
 
 ## G. Known limitations
 
-- Not benchmarked in a release build (see E).
-- Little free video memory with Movie Duels' assets loaded (441–490 MB on an 8 GB card): cards with less memory may
-  not hold Theed and Movie Duels together.
+- On 8 GB cards Movie Duels needs `r_picmip 1` (see E); without it the card runs out of video memory and the game
+  drops to about 20 fps.
+- A release build leaves one GL error (0x502, invalid operation) after loading Theed; the Debug build leaves none.
+  The map draws correctly; not traced yet.
 - The opaque pass is drawn after Rend2's own surfaces (006), so the city does not fill the depth buffer before them.
 - The cooked world does not glow and is not in Rend2's dynamic sun-shadow maps (its sun shadows are baked).
 - Everything listed under G in the OpenJK guide applies here as well.
